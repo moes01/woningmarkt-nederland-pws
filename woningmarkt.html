@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Woningmarkt Nederland 🏠</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f5f5f5; color:#333; }
+    header { background:#2c3e50; color:white; padding:25px; text-align:center; }
+    header h1 { margin:0; font-size:32px; }
+    header p { margin:5px 0 0 0; font-size:16px; }
+    #map { height:700px; width:100%; }
+    .section { padding:25px; max-width:1200px; margin:auto; }
+    h2 { color:#2c3e50; margin-top:40px; }
+    ul { margin-left:20px; }
+    form { display:flex; flex-direction:column; max-width:600px; }
+    label { margin:10px 0 5px; }
+    input, textarea { padding:8px; font-size:14px; border:1px solid #ccc; border-radius:4px; }
+    button { margin-top:10px; padding:12px; background:#2c3e50; color:white; border:none; cursor:pointer; font-size:16px; border-radius:4px; }
+    button:hover { background:#34495e; }
+    .tooltip-content { font-size:14px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Woningmarkt Nederland 🏠</h1>
+  <p>Bekijk de betaalbaarheid van woningen in Nederlandse steden en ontdek trends, duurzaamheid en tips voor starters.</p>
+</header>
+
+<div id="map"></div>
+
+<div class="section">
+  <h2>Waarom zijn woningen zo duur?</h2>
+  <p>De Nederlandse woningmarkt is momenteel zeer uitdagend, vooral voor starters en studenten. Factoren die de prijzen beïnvloeden:</p>
+  <ul>
+    <li><strong>Schaarste:</strong> Te weinig nieuwbouw tegenover hoge vraag.</li>
+    <li><strong>Bouwkosten:</strong> Hogere kosten voor materialen en arbeid.</li>
+    <li><strong>Rentevoeten:</strong> Lage rentes verhogen de vraag, waardoor prijzen stijgen.</li>
+    <li><strong>Locatie:</strong> Steden met werk, onderwijs en voorzieningen zijn duurder.</li>
+    <li><strong>Duurzaamheid:</strong> Energiezuinige huizen zijn duurder in bouw, maar goedkoper op lange termijn.</li>
+    <li><strong>Beleggingen:</strong> Investeerders drukken de prijzen op populaire locaties.</li>
+  </ul>
+</div>
+
+<div class="section">
+  <h2>Stel een vraag</h2>
+  <p>Heb je vragen over de woningmarkt? Stuur een bericht via onderstaand formulier naar <strong>835510@vo.saro.org</strong>.</p>
+  <form action="mailto:835510@vo.saro.org" method="post" enctype="text/plain">
+    <label for="name">Naam:</label>
+    <input type="text" id="name" name="name" required>
+
+    <label for="email">E-mail:</label>
+    <input type="email" id="email" name="email" required>
+
+    <label for="message">Bericht:</label>
+    <textarea id="message" name="message" rows="6" required></textarea>
+
+    <button type="submit">Verstuur</button>
+  </form>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+const map = L.map('map').setView([52.1, 5.1], 7); // Midden Nederland
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+// Lijst met Nederlandse steden met prijs en kleur voor betaalbaarheid
+const cities = [
+  {name:"Amsterdam", coords:[52.3676,4.9041], price:"€535.000", color:"red", sustainability:"Gemiddeld", target:"Starters, gezinnen", funFact:"Amsterdam heeft de meeste fietsen per inwoner."},
+  {name:"Rotterdam", coords:[51.9225,4.4791], price:"€410.000", color:"yellow", sustainability:"Hoog", target:"Starters, gezinnen", funFact:"Rotterdam is modern met veel hoogbouw."},
+  {name:"Den Haag", coords:[52.0705,4.3007], price:"€460.000", color:"red", sustainability:"Gemiddeld", target:"Gezinnen, expats", funFact:"Internationale organisaties gevestigd."},
+  {name:"Utrecht", coords:[52.0907,5.1214], price:"€490.000", color:"red", sustainability:"Laag", target:"Starters, gezinnen", funFact:"Bekend om grachten en universiteit."},
+  {name:"Eindhoven", coords:[51.4416,5.4697], price:"€375.000", color:"yellow", sustainability:"Gemiddeld", target:"Starters, gezinnen", funFact:"Veel duurzame nieuwbouwprojecten."},
+  {name:"Groningen", coords:[53.2194,6.5665], price:"€295.000", color:"green", sustainability:"Hoog", target:"Studenten, starters", funFact:"Studentvriendelijke stad."},
+  {name:"Maastricht", coords:[50.8514,5.6900], price:"€310.000", color:"green", sustainability:"Hoog", target:"Starters, ouderen", funFact:"Historische binnenstad."},
+  {name:"Leiden", coords:[52.1601,4.4970], price:"€385.000", color:"yellow", sustainability:"Gemiddeld", target:"Studenten, starters", funFact:"Oudste universiteit van Nederland."},
+  {name:"Nijmegen", coords:[51.8425,5.8528], price:"€325.000", color:"green", sustainability:"Hoog", target:"Starters, gezinnen", funFact:"Oudste stad van Nederland."},
+  {name:"Arnhem", coords:[51.9851,5.8987], price:"€330.000", color:"green", sustainability:"Hoog", target:"Starters, gezinnen", funFact:"Veel groene parken en natuurgebieden."},
+  {name:"Haarlem", coords:[52.3874,4.6462], price:"€450.000", color:"red", sustainability:"Gemiddeld", target:"Starters, gezinnen", funFact:"Historisch centrum en musea."},
+  {name:"Zwolle", coords:[52.5168,6.0830], price:"€340.000", color:"yellow", sustainability:"Hoog", target:"Starters, gezinnen", funFact:"Veel historische gebouwen."},
+  {name:"Breda", coords:[51.5719,4.7683], price:"€360.000", color:"yellow", sustainability:"Gemiddeld", target:"Gezinnen", funFact:"Bekend om gezellige binnenstad."},
+  {name:"Den Bosch", coords:[51.6978,5.3037], price:"€350.000", color:"yellow", sustainability:"Gemiddeld", target:"Gezinnen", funFact:"Historische stad met vestingwerken."},
+  {name:"Tilburg", coords:[51.5555,5.0913], price:"€320.000", color:"green", sustainability:"Gemiddeld", target:"Starters, studenten", funFact:"Veel jonge bevolking en studenten."}
+];
+
+cities.forEach(city => {
+  const marker = L.circleMarker(city.coords, {
+    radius: 12,
+    color: city.color,
+    fillColor: city.color,
+    fillOpacity: 0.8,
+    weight: 2
+  }).addTo(map);
+
+  marker.bindPopup(`
+    <div class="tooltip-content">
+      <strong>${city.name}</strong><br>
+      Gemiddelde prijs: ${city.price}<br>
+      Duurzaamheid: ${city.sustainability}<br>
+      Voor wie: ${city.target}<br>
+      Leuk feitje: ${city.funFact}
+    </div>
+  `);
+});
+</script>
+
+</body>
+</html>
+
